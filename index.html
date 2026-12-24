@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>나의 레시피 노트</title>
+  <meta name="description" content="내 입맛에 맞춘 최종 레시피를 도화지처럼 자유롭게 배치해 기록하는 개인 레시피 노트. 사진과 메모는 이 기기에만 저장돼요.">
+  <meta name="theme-color" content="#D96B43">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="레시피노트">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===================== 홈: 레시피 목록 ===================== -->
+    <section id="screenHome" class="screen home-screen" aria-label="레시피 목록">
+      <header class="home-header">
+        <div class="home-hero">
+          <div class="home-title-wrap">
+            <p class="eyebrow">내 입맛에 맞춘 최종 레시피</p>
+            <h1>나의 레시피 노트</h1>
+          </div>
+          <button id="btnSettings" class="icon-btn" type="button" aria-label="설정 및 백업">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+          </button>
+        </div>
+
+        <div class="search-row">
+          <label class="search-box" for="searchInput">
+            <svg class="search-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" placeholder="레시피, 재료, 메모 검색" autocomplete="off" enterkeyhint="search" aria-label="레시피 검색">
+            <button id="searchClear" class="search-clear" type="button" hidden aria-label="검색어 지우기">✕</button>
+          </label>
+        </div>
+
+        <nav id="categoryChips" class="chips" aria-label="카테고리 필터"></nav>
+      </header>
+
+      <main class="home-main">
+        <div id="storageBanner" class="storage-banner" role="status" hidden></div>
+        <div class="list-meta">
+          <span id="recipeCount"></span>
+          <span class="list-meta-sort">최근 수정순</span>
+        </div>
+        <div id="recipeGrid" class="recipe-grid"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-emoji" id="emptyEmoji" aria-hidden="true">🍳</div>
+          <h2 class="empty-title" id="emptyTitle">아직 레시피가 없어요</h2>
+          <p class="empty-desc" id="emptyDesc">도화지처럼 자유롭게 사진과 메모를 배치해서<br>나만의 최종 레시피를 만들어 보세요.</p>
+          <button id="emptyAction" class="btn btn-primary empty-action" type="button">＋ 첫 레시피 만들기</button>
+        </div>
+      </main>
+
+      <button id="fabNew" class="fab" type="button" aria-label="새 레시피 만들기">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>새 레시피</span>
+      </button>
+    </section>
+
+    <!-- ===================== 편집기: 자유 배치 캔버스 ===================== -->
+    <section id="screenEditor" class="screen editor-screen" data-mode="edit" aria-label="레시피 편집" hidden>
+      <header class="editor-header">
+        <div class="editor-bar">
+          <button id="btnBack" class="icon-btn" type="button" aria-label="목록으로 돌아가기">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <input id="titleInput" class="title-input" type="text" placeholder="제목 없음" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="레시피 제목">
+          <button id="btnInfo" class="icon-btn" type="button" aria-label="레시피 정보 및 설정">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.5v-5M12 8h.01"/></svg>
+          </button>
+        </div>
+        <div class="editor-bar editor-bar-sub">
+          <div class="mode-toggle" role="group" aria-label="보기와 편집 모드 전환">
+            <button id="btnModeEdit" class="mode-btn" type="button" aria-pressed="true">✎ 편집</button>
+            <button id="btnModeView" class="mode-btn" type="button" aria-pressed="false">👁 보기</button>
+          </div>
+          <div class="editor-sub-right">
+            <span id="saveStatus" class="save-status" aria-live="polite"></span>
+            <button id="btnUndo" class="icon-btn history-btn" type="button" aria-label="실행 취소" disabled>
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6"/><path d="M3.6 15a9 9 0 1 0 2.2-9.6L3 11"/></svg>
+            </button>
+            <button id="btnRedo" class="icon-btn history-btn" type="button" aria-label="다시 실행" disabled>
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5v6h-6"/><path d="M20.4 15a9 9 0 1 1-2.2-9.6L21 11"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="canvasArea" class="canvas-area">
+        <div id="canvasScaler" class="canvas-scaler">
+          <div id="stage" class="stage bg-dots">
+            <div id="blocksLayer" class="blocks-layer"></div>
+          </div>
+          <div id="canvasEmptyHint" class="canvas-empty-hint" aria-hidden="true">
+            <p class="hint-main">여기에 사진과 메모를 자유롭게 배치해 보세요</p>
+            <p class="hint-sub">아래 <b>＋ 텍스트 · ＋ 사진 · ＋ 재료 체크</b>로 추가할 수 있어요</p>
+          </div>
+        </div>
+        <button id="btnAddSpace" class="add-space-btn only-edit" type="button">＋ 아래 공간 늘리기</button>
+        <div class="canvas-foot-pad"></div>
+      </main>
+
+      <footer id="editorDock" class="editor-dock">
+        <div id="createDock" class="create-dock">
+          <button type="button" class="create-btn" data-add="text">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>텍스트</span>
+          </button>
+          <button type="button" class="create-btn" data-add="photo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>사진</span>
+          </button>
+          <button type="button" class="create-btn" data-add="checklist">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>재료 체크</span>
+          </button>
+        </div>
+        <div id="selectDock" class="select-dock" hidden></div>
+      </footer>
+
+      <input id="photoInput" type="file" accept="image/*" multiple hidden>
+      <input id="replacePhotoInput" type="file" accept="image/*" hidden>
+    </section>
+  </div>
+
+  <!-- 공용 오버레이 -->
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+    <img id="lightboxImg" alt="레시피 사진 크게 보기">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="사진 닫기">✕</button>
+  </div>
+
+  <noscript>
+    <div style="padding:24px;text-align:center;font-family:sans-serif;">이 앱을 사용하려면 JavaScript를 켜 주세요.</div>
+  </noscript>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
